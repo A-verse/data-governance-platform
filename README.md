@@ -1,56 +1,56 @@
 # 📊 MovieLens Data Governance & Quality Platform
 
-\<p align="justify">
-&#x20; An end-to-end data governance and quality platform built around the MovieLens 20M dataset. The project brings together dataset cataloguing, column-level metadata management, business glossary, data lineage, automated data profiling, and dbt transformation monitoring in a unified governance console.
+<p align="justify">
+  An end-to-end data governance and quality platform built around the MovieLens 20M dataset. The project brings together dataset cataloguing, column-level metadata management, business glossary, data lineage, automated data profiling, and dbt transformation monitoring in a unified governance console.
 
 Built using FastAPI, Python, SQLite, DuckDB, and dbt Core, the platform demonstrates how data teams can document datasets, understand their structure, monitor data quality, track transformation dependencies, and maintain consistent business definitions across an analytics workflow.
 
-\</p>
+</p>
 
-\<p align="center">
-&#x20; \<img src="[https://skillicons.dev/icons?i=python,fastapi,sqlite,postgres,git,docker](https://skillicons.dev/icons?i=python,fastapi,sqlite,postgres,git,docker)" />
-&#x20; \<br>\<br>
-&#x20; \<img src="[https://img.shields.io/badge/DuckDB-Analytics-yellow?style=flat-square](https://img.shields.io/badge/DuckDB-Analytics-yellow?style=flat-square)" />
-&#x20; \<img src="[https://img.shields.io/badge/dbt-Transformations-orange?style=flat-square](https://img.shields.io/badge/dbt-Transformations-orange?style=flat-square)" />
-&#x20; \<img src="[https://img.shields.io/badge/Pandas-Data%20Profiling-blue?style=flat-square](https://img.shields.io/badge/Pandas-Data%20Profiling-blue?style=flat-square)" />
-\</p>
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=python,fastapi,sqlite,git,docker" />
+  <br><br>
+  <img src="https://img.shields.io/badge/DuckDB-Analytics-yellow?style=flat-square" />
+  <img src="https://img.shields.io/badge/dbt-Transformations-orange?style=flat-square" />
+  <img src="https://img.shields.io/badge/Pandas-Data%20Profiling-blue?style=flat-square" />
+</p>
 
 ---
 
 ### ✨ At a Glance
 
-\<table width="100%" border="0">
-\<tr>
-\<td align="center" width="20%">
-\<b>📚 Data Catalog\</b>\<br>
-\<sub>Dataset registration · Ownership\</sub>
-\</td>
-\<td align="center" width="20%">
-\<b>🧾 Data Dictionary\</b>\<br>
-\<sub>Column metadata · Schema\</sub>
-\</td>
-\<td align="center" width="20%">
-\<b>📖 Business Glossary\</b>\<br>
-\<sub>Definitions · Stewardship\</sub>
-\</td>
-\<td align="center" width="20%">
-\<b>🔍 Data Quality\</b>\<br>
-\<sub>Profiling · Quality scores\</sub>
-\</td>
-\<td align="center" width="20%">
-\<b>🔗 Data Lineage\</b>\<br>
-\<sub>Dependencies · dbt models\</sub>
-\</td>
-\</tr>
-\</table>
+<table width="100%" border="0">
+<tr>
+<td align="center" width="20%">
+<b>Data Catalog</b><br>
+<sub>Dataset registration · Ownership</sub>
+</td>
+<td align="center" width="20%">
+<b>Data Dictionary</b><br>
+<sub>Column metadata · Schema</sub>
+</td>
+<td align="center" width="20%">
+<b>Business Glossary</b><br>
+<sub>Definitions · Stewardship</sub>
+</td>
+<td align="center" width="20%">
+<b>Data Quality</b><br>
+<sub>Profiling · Quality scores</sub>
+</td>
+<td align="center" width="20%">
+<b>Data Lineage</b><br>
+<sub>Dependencies · dbt models</sub>
+</td>
+</tr>
+</table>
 
 ---
 
 ### 🖥️ Dashboard Preview
 
-\<p align="center">
-&#x20; \<img src="screenshots/dashboard.png" width="100%" alt="Governance Dashboard" />
-\</p>
+<p align="center">
+  <img src="screenshots/dashboard.png" width="100%" alt="Governance Dashboard" />
+</p>
 
 The governance dashboard provides a consolidated view of registered datasets, recent quality runs, documented metadata, and transformation information.
 
@@ -118,9 +118,9 @@ The data catalog provides a central place to register and describe datasets.
 - Dataset-level metadata management.
 - Centralized visibility into registered datasets.
 
-\<p align="center">
-&#x20; \<img src="screenshots/data-catalog.png" width="100%" alt="Data Catalog and Recent Quality Runs" />
-\</p>
+<p align="center">
+  <img src="screenshots/data-catalog.png" width="100%" alt="Data Catalog and Recent Quality Runs" />
+</p>
 
 ---
 
@@ -140,9 +140,9 @@ The implementation supports documenting column-level metadata and synchronizing 
 
 The project currently includes **15 documented columns**.
 
-\<p align="center">
-&#x20; \<img src="screenshots/dictionary.png" width="100%" alt="Column-Level Data Dictionary and dbt Model Lineage" />
-\</p>
+<p align="center">
+  <img src="screenshots/dictionary.png" width="100%" alt="Column-Level Data Dictionary and dbt Model Lineage" />
+</p>
 
 ---
 
@@ -203,9 +203,9 @@ This provides visibility into:
 - Upstream dependencies.
 - Transformation relationships.
 
-\<p align="center">
-&#x20; \<img src="screenshots/Data%20Lineage.png" width="100%" alt="Business Glossary and Dataset-Level Data Lineage" />
-\</p>
+<p align="center">
+  <img src="screenshots/Data%20Lineage.png" width="100%" alt="Business Glossary and Dataset-Level Data Lineage" />
+</p>
 
 ---
 
@@ -490,12 +490,8 @@ It provides a practical foundation for understanding data governance workflows a
 
 ---
 
-\<p align="center"> &#x20;
-
-⭐ \<b>If you find this project useful, consider starring the repository!\</b> &#x20;
-
-\<br>\<br> &#x20;
-
-Built by \<b>Anjali Kamal\</b>&#x20;
-
-&#x20; \</p>
+<p align="center">
+  ⭐ <b>If you find this project useful, consider starring the repository!</b>
+  <br><br>
+  Built by <b>Anjali Kamal</b>
+</p>
