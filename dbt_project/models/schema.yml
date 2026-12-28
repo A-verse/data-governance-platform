@@ -1,0 +1,91 @@
+version: 2
+
+models:
+  - name: stg_movies
+    description: Cleaned staging view for MovieLens movie metadata.
+    columns:
+      - name: movie_id
+        description: MovieLens identifier for a movie.
+        data_tests: [not_null, unique]
+      - name: movie_title
+        description: Movie title, including release year where supplied.
+        data_tests: [not_null]
+
+  - name: stg_ratings
+    description: Standardized user rating events with UTC event timestamps.
+    columns:
+      - name: user_id
+        data_tests: [not_null]
+      - name: movie_id
+        data_tests: [not_null]
+      - name: rating
+        description: User rating on the 0.5 to 5.0 scale.
+        data_tests: [not_null]
+
+  - name: dim_movies
+    description: Movie dimension enriched with IMDb and TMDb identifiers.
+    columns:
+      - name: movie_id
+        data_tests: [not_null, unique]
+      - name: movie_title
+        data_tests: [not_null]
+
+  - name: dim_users
+    description: Distinct user identifiers found in ratings or tags.
+    columns:
+      - name: user_id
+        data_tests: [not_null, unique]
+
+  - name: dim_genome_tags
+    description: Human-readable labels for tag genome identifiers.
+    columns:
+      - name: tag_id
+        data_tests: [not_null, unique]
+      - name: tag_name
+        data_tests: [not_null]
+
+  - name: fct_ratings
+    description: Valid rating events, one record per source rating row.
+    columns:
+      - name: user_id
+        data_tests: [not_null]
+      - name: movie_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_movies')
+              field: movie_id
+      - name: rating
+        data_tests: [not_null]
+
+  - name: fct_genome_scores
+    description: Movie-to-tag relevance scores in the [0,1] range.
+    columns:
+      - name: movie_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_movies')
+              field: movie_id
+      - name: tag_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_genome_tags')
+              field: tag_id
+      - name: relevance_score
+        data_tests: [not_null]
+
+  - name: mart_movie_performance
+    description: Movie-level rating volume, average rating and distinct raters.
+    columns:
+      - name: movie_id
+        data_tests: [not_null, unique]
+      - name: rating_count
+        data_tests: [not_null]
+
+  - name: mart_genre_performance
+    description: Rating volume and average rating aggregated by movie genre.
+    columns:
+      - name: genre
+        data_tests: [not_null, unique]

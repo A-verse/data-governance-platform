@@ -1,0 +1,21 @@
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+.env
+*.db
+*.duckdb
+data/
+dbt_project/profiles.yml
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+
+# Large local datasets
+dbt_project/seeds/*.csv
+*.zip
+
+# Keep the small pre-populated demo governance database
+!governance.db
+
+dbt_project/.user.yml

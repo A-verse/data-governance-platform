@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MovieLens Data Governance Console</title>
+<style>
+:root{--navy:#1f3864;--bg:#f4f6fa;--ink:#182230;--muted:#667085;--line:#e4e8ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Arial,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:22px max(5vw,20px)}header h1{margin:0;font-size:23px}header p{margin:5px 0 0;color:#dce5f5}
+main{max-width:1100px;margin:26px auto;padding:0 18px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:0 2px 8px #1d35570a}
+.metric{font-size:27px;font-weight:700;color:var(--navy)}.muted{color:var(--muted);font-size:13px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+h2{font-size:17px;margin:0 0 13px}.form{display:grid;gap:9px}
+input,select,textarea,button{font:inherit;padding:10px;border:1px solid #cfd6e2;border-radius:7px;width:100%}
+textarea{min-height:76px;resize:vertical}button{background:var(--navy);color:white;border:0;cursor:pointer;font-weight:600}button:hover{opacity:.92}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}
+.notice{margin:12px 0;padding:10px;background:#eef4ff;border-radius:8px;color:#23416e;font-size:13px}
+.table-wrap{overflow-x:auto}.empty{color:var(--muted);font-size:13px;padding:12px 6px}.section-note{margin:0 0 12px;color:var(--muted);font-size:13px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><h1>MovieLens Data Governance Console</h1><p>MovieLens 20M · Data Catalog · Quality · Glossary · Lineage</p></header>
+<main>
+<div class="grid">
+ <div class="card"><div class="metric" id="datasets">0</div><div class="muted">Registered datasets</div></div>
+ <div class="card"><div class="metric" id="terms">0</div><div class="muted">Glossary terms</div></div>
+ <div class="card"><div class="metric" id="runs">0</div><div class="muted">Quality runs</div></div>
+ <div class="card"><div class="metric" id="score">--</div><div class="muted">Average CSV quality score*</div></div>
+</div>
+<div class="grid" style="margin-top:14px">
+ <div class="card"><div class="metric" id="dbtModels">0</div><div class="muted">Synced dbt models</div></div>
+ <div class="card"><div class="metric" id="dbtTests">0</div><div class="muted">Latest dbt test results</div></div>
+ <div class="card"><div class="metric" id="dbtPassed">0</div><div class="muted">Passed dbt tests</div></div>
+ <div class="card"><div class="metric" id="dbtFailed">0</div><div class="muted">Failed / error dbt tests</div></div>
+</div>
+<div class="columns">
+<section class="panel"><h2>Register a dataset</h2>
+<form class="form" id="datasetForm">
+<input name="name" placeholder="Dataset name (e.g. customers)" required>
+<input name="description" placeholder="Description"><input name="source_system" placeholder="Source system (e.g. CRM)">
+<input name="owner" placeholder="Data owner / team">
+<select name="classification"><option>Internal</option><option>Public</option><option>Confidential</option><option>Restricted</option></select>
+<button type="submit">Register dataset</button></form><div id="datasetMsg" class="notice" hidden></div>
+</section>
+<section class="panel"><h2>Run data-quality checks</h2>
+<form class="form" id="qualityForm">
+<select name="dataset_id" id="datasetSelect" required><option value="">Choose dataset</option></select>
+<input type="file" name="file" accept=".csv" required><button type="submit">Upload CSV &amp; run checks</button></form>
+<div id="qualityMsg" class="notice" hidden></div></section>
+</div>
+<div class="columns">
+<section class="panel"><h2>Data catalog</h2><div class="table-wrap"><table><thead><tr><th>Dataset</th><th>Source</th><th>Owner</th><th>Class</th></tr></thead><tbody id="datasetRows"></tbody></table></div></section>
+<section class="panel"><h2>Recent quality runs</h2><div class="table-wrap"><table><thead><tr><th>Dataset</th><th>File</th><th>Score</th><th>Issues</th></tr></thead><tbody id="runRows"></tbody></table></div></section>
+</div>
+<div class="columns">
+<section class="panel"><h2>Column-level data dictionary</h2><p class="section-note">Document the schema, type, nullability and business meaning of dataset columns.</p>
+<form class="form" id="columnForm">
+<select name="dataset_id" id="columnDataset" required><option value="">Choose dataset</option></select>
+<input name="name" placeholder="Column name" required maxlength="120">
+<input name="data_type" placeholder="Data type (e.g. integer, timestamp)" value="string" required maxlength="60">
+<textarea name="description" placeholder="Column description"></textarea>
+<label><input type="checkbox" name="nullable" value="true" checked style="width:auto"> Nullable</label>
+<button type="submit">Add column metadata</button></form><div id="columnMsg" class="notice" hidden></div>
+<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Dataset</th><th>Column</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody id="columnRows"></tbody></table></div><div id="columnEmpty" class="empty" hidden>No column metadata documented yet.</div></section>
+<section class="panel"><h2>dbt model lineage</h2><p class="section-note">Dependencies are imported from dbt manifest.json after running the sync script.</p>
+<div class="table-wrap"><table><thead><tr><th>Model</th><th>Schema</th><th>Depends on</th></tr></thead><tbody id="dbtModelRows"></tbody></table></div><div id="dbtModelEmpty" class="empty" hidden>No dbt metadata synced yet.</div>
+<p class="section-note" style="margin-top:12px">Latest dbt test results</p><div class="table-wrap"><table><thead><tr><th>Test</th><th>Status</th><th>Duration (s)</th></tr></thead><tbody id="dbtTestRows"></tbody></table></div></section>
+</div>
+<div class="columns">
+<section class="panel"><h2>Business glossary</h2><p class="section-note">Create shared business definitions and assign a data steward.</p>
+<form class="form" id="glossaryForm">
+<input name="term" placeholder="Term (e.g. Average Rating)" required maxlength="120">
+<textarea name="definition" placeholder="Business definition" required></textarea>
+<input name="domain" placeholder="Domain (e.g. Movie Analytics)" value="Movie Analytics">
+<input name="steward" placeholder="Data steward / owner" value="Data Engineering Team">
+<button type="submit">Add glossary term</button></form>
+<div id="glossaryMsg" class="notice" hidden></div>
+<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Term</th><th>Definition</th><th>Domain</th><th>Steward</th></tr></thead><tbody id="glossaryRows"></tbody></table></div>
+<div id="glossaryEmpty" class="empty" hidden>No glossary terms yet.</div></section>
+<section class="panel"><h2>Data lineage</h2><p class="section-note">Record how one registered dataset flows into another.</p>
+<form class="form" id="lineageForm">
+<select name="source_dataset_id" id="lineageSource" required><option value="">Choose source dataset</option></select>
+<select name="target_dataset_id" id="lineageTarget" required><option value="">Choose target dataset</option></select>
+<textarea name="transformation" placeholder="Transformation (e.g. dbt staging model: stg_movies)" required></textarea>
+<button type="submit">Add lineage relationship</button></form>
+<div id="lineageMsg" class="notice" hidden></div>
+<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Source</th><th>Transformation</th><th>Target</th></tr></thead><tbody id="lineageRows"></tbody></table></div>
+<div id="lineageEmpty" class="empty" hidden>No lineage relationships recorded yet.</div></section>
+</div>
+<p class="muted" style="margin:18px 2px">Starter implementation. The quality score is an illustrative metric, not a certified business KPI. Lineage entries are manually recorded metadata and are not automatically extracted from dbt.</p>
+</main>
+<script>
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function apiJson(url,options){const r=await fetch(url,options);let data={};try{data=await r.json();}catch(_){}if(!r.ok)throw new Error(typeof data.detail==='string'?data.detail:'Request failed.');return data;}
+function message(id,text,isError=false){const el=document.getElementById(id);el.hidden=false;el.textContent=text;el.style.background=isError?'#fff1f0':'#eef4ff';el.style.color=isError?'#9f2720':'#23416e';}
+async function refresh(){
+ try{
+ const [s,d,g,l,dm,dt]=await Promise.all([apiJson('/dashboard/summary'),apiJson('/datasets'),apiJson('/glossary'),apiJson('/lineage'),apiJson('/dbt/models'),apiJson('/dbt/tests')]);
+ const bs=await apiJson('/dbt/summary');
+ document.getElementById('datasets').textContent=s.dataset_count;document.getElementById('terms').textContent=s.glossary_term_count;
+ document.getElementById('runs').textContent=s.quality_run_count;document.getElementById('score').textContent=s.average_quality_score==null?'--':s.average_quality_score+'%';
+ document.getElementById('dbtModels').textContent=bs.model_count;document.getElementById('dbtTests').textContent=bs.test_count;document.getElementById('dbtPassed').textContent=bs.passed;document.getElementById('dbtFailed').textContent=bs.failed;
+ document.getElementById('datasetRows').innerHTML=d.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.source_system)}</td><td>${esc(x.owner)}</td><td>${esc(x.classification)}</td></tr>`).join('');
+ const opts=d.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ document.getElementById('datasetSelect').innerHTML='<option value="">Choose dataset</option>'+opts;
+ document.getElementById('columnDataset').innerHTML='<option value="">Choose dataset</option>'+opts;
+ document.getElementById('lineageSource').innerHTML='<option value="">Choose source dataset</option>'+opts;
+ document.getElementById('lineageTarget').innerHTML='<option value="">Choose target dataset</option>'+opts;
+ document.getElementById('runRows').innerHTML=s.recent_runs.map(x=>`<tr><td>${esc(x.dataset)}</td><td>${esc(x.filename)}</td><td>${esc(x.quality_score)}%</td><td>${esc(x.issue_count)}</td></tr>`).join('');
+ document.getElementById('glossaryRows').innerHTML=g.map(x=>`<tr><td>${esc(x.term)}</td><td>${esc(x.definition)}</td><td>${esc(x.domain)}</td><td>${esc(x.steward)}</td></tr>`).join('');
+ document.getElementById('glossaryEmpty').hidden=g.length!==0;
+ const names=new Map(d.map(x=>[x.id,x.name]));
+ document.getElementById('lineageRows').innerHTML=l.map(x=>`<tr><td>${esc(names.get(x.source_dataset_id)||'Dataset #'+x.source_dataset_id)}</td><td>${esc(x.transformation)}</td><td>${esc(names.get(x.target_dataset_id)||'Dataset #'+x.target_dataset_id)}</td></tr>`).join('');
+ document.getElementById('lineageEmpty').hidden=l.length!==0;
+ const cols=d.flatMap(x=>(x.columns||[]).map(c=>({dataset:x.name,...c})));
+ document.getElementById('columnRows').innerHTML=cols.map(c=>`<tr><td>${esc(c.dataset)}</td><td>${esc(c.name)}</td><td>${esc(c.data_type)}</td><td>${c.nullable?'Yes':'No'}</td><td>${esc(c.description)}</td></tr>`).join('');
+ document.getElementById('columnEmpty').hidden=cols.length!==0;
+ document.getElementById('dbtModelRows').innerHTML=dm.map(m=>`<tr><td title="${esc(m.description)}">${esc(m.name)}</td><td>${esc(m.schema)}</td><td>${esc(m.depends_on.map(x=>x.split('.').pop()).join(', ')||'Source / seed')}</td></tr>`).join('');
+ document.getElementById('dbtModelEmpty').hidden=dm.length!==0;
+ document.getElementById('dbtTestRows').innerHTML=dt.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.status)}</td><td>${Number(t.execution_time).toFixed(3)}</td></tr>`).join('');
+ }catch(e){console.error('Dashboard refresh failed:',e);}
+}
+document.getElementById('datasetForm').addEventListener('submit',async e=>{e.preventDefault();try{await apiJson('/datasets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});message('datasetMsg','Dataset registered successfully.');e.target.reset();await refresh();}catch(err){message('datasetMsg',err.message,true);}});
+document.getElementById('qualityForm').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target);try{const out=await apiJson(`/datasets/${fd.get('dataset_id')}/quality-runs`,{method:'POST',body:fd});const issues=out.issues.reduce((a,x)=>a+x.issue_count,0);message('qualityMsg',`Quality score: ${out.quality_score}%. Rows: ${out.row_count}. Issues found: ${issues}.`);e.target.reset();await refresh();}catch(err){message('qualityMsg',err.message,true);}});
+
+document.getElementById('columnForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const fd=new FormData(f);const id=fd.get('dataset_id');const data={name:fd.get('name'),data_type:fd.get('data_type'),description:fd.get('description'),nullable:fd.get('nullable')==='true'};try{await apiJson(`/datasets/${id}/columns`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});message('columnMsg','Column metadata saved.');f.elements.name.value='';f.elements.description.value='';await refresh();}catch(err){message('columnMsg',err.message,true);}});
+document.getElementById('glossaryForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.target;try{await apiJson('/glossary',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});message('glossaryMsg','Glossary term added successfully.');form.reset();form.elements.domain.value='Movie Analytics';form.elements.steward.value='Data Engineering Team';await refresh();}catch(err){message('glossaryMsg',err.message,true);}});
+document.getElementById('lineageForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const data={source_dataset_id:Number(f.get('source_dataset_id')),target_dataset_id:Number(f.get('target_dataset_id')),transformation:f.get('transformation')};if(data.source_dataset_id===data.target_dataset_id){message('lineageMsg','Source and target datasets must be different.',true);return;}try{await apiJson('/lineage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});message('lineageMsg','Lineage relationship added successfully.');e.target.reset();await refresh();}catch(err){message('lineageMsg',err.message,true);}});
+refresh();
+</script></body></html>

@@ -1,0 +1,23 @@
+name: movielens_governance
+version: '1.0.0'
+config-version: 2
+profile: movielens_governance
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+models:
+  movielens_governance:
+    staging:
+      +materialized: view
+    dimensions:
+      +materialized: table
+    facts:
+      +materialized: table
+    marts:
+      +materialized: table
+seeds:
+  movielens_governance:
+    +quote_columns: false
+    +schema: raw

@@ -1,0 +1,8 @@
+movielens_governance:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/movielens.duckdb
+      schema: main
+      threads: 4
